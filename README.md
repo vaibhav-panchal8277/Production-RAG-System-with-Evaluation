@@ -140,7 +140,8 @@ pip install -r requirements-streamlit.txt
 streamlit run streamlit_app.py      # http://localhost:8501
 ```
 
-Then click **Seed sample documents** to ingest the four bundled policy/manual
+Then open **Corpus** and click **Seed sample corpus** (in Streamlit: **Seed
+sample documents** in the sidebar) to ingest the four bundled policy/manual
 docs, and start asking questions.
 
 `make help` lists the equivalent shortcuts for all of the above.
@@ -215,15 +216,25 @@ For hot reload, use `make dev-frontend` on the host instead of Docker.
 cd backend && pytest -q
 ```
 
-`tests/test_offline_units.py` needs no backend or keys and always runs. The
-rest of the suite skips itself unless `REACT_APP_BACKEND_URL` is set, and then
-runs serially (it shares one backend's state).
+**Offline suite (72 tests).** The `tests/test_*_offline.py` files and
+`tests/test_offline_units.py` need no backend, database or API keys: Mongo and
+Pinecone are faked and the API runs in-process. They cover the API routes,
+retrieval and RRF, ingest, the eval jobs, the LLM client, prompt-injection
+handling and Pinecone outages. They always run, in CI too.
 
-The integration suite drives a **running** backend over HTTP
-(`REACT_APP_BACKEND_URL`) and calls Groq and Pinecone for real, so start the
-server first and expect it to consume API quota. It covers hybrid/dense/keyword
-retrieval, citation formatting, out-of-scope refusals, and the shape of the
-evaluation response.
+**Integration suite.** `tests/test_rag_eval.py` and
+`tests/test_testset_expansion.py` drive a **running** backend over HTTP and
+call Groq and Pinecone for real, so start the server first and expect them to
+consume API quota. They skip themselves unless `REACT_APP_BACKEND_URL` is
+exported in your shell (a value in `backend/.env` is ignored), then run
+serially because they share one backend's state:
+
+```bash
+REACT_APP_BACKEND_URL=http://localhost:8001 pytest -q
+```
+
+They cover hybrid/dense/keyword retrieval, citation formatting, out-of-scope
+refusals, and the shape of the evaluation response.
 
 ---
 

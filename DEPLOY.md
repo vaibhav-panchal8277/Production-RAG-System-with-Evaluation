@@ -48,7 +48,7 @@ variable or a console setting.
    * Build type: **Dockerfile**. Source location: `/backend/Dockerfile`.
    * This creates the service and a Cloud Build trigger. The generated trigger
      can fail with `lstat /workspace/Dockerfile: no such file or directory`,
-     because it builds from the repo root. Step 8 replaces its build config.
+     because it builds from the repo root. Step 9 replaces its build config.
 5. Service settings:
 
    | Setting | Value | Why |
